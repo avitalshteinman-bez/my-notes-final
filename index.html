@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Notes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #faf7f2;
+            background-image: radial-gradient(circle, #c8bfb0 1px, transparent 1px);
+            background-size: 22px 22px;
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notes-container {
+            width: min(900px, 95vw);
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(170px, 1fr));
+            gap: 28px 22px;
+            align-items: start;
+            justify-items: center;
+        }
+
+        /* Sticker-note base */
+        .note {
+            position: relative;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            box-shadow: -5px 5px 15px rgba(0, 0, 0, 0.2);
+            border: none;
+            overflow: hidden;
+            font-size: 13px;
+            line-height: 1.5;
+            width: 100%;
+            max-width: 210px;
+            height: var(--h, 210px);
+            --r: 0deg;
+            --paper: #c8b198;
+            background: var(--paper);
+            border: 8px solid #f7f5f2;
+            border-radius: 18px;
+            transform: rotate(var(--r));
+        }
+
+        .note:hover {
+            transform: rotate(var(--r)) translateY(-6px) scale(1.03);
+            box-shadow: -8px 8px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .note.with-tape::before {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            width: 70px;
+            height: 18px;
+            transform: translateX(-50%);
+            border-radius: 3px;
+            background: rgba(229, 216, 202, 0.75);
+            border: 1px solid rgba(186, 162, 141, 0.35);
+        }
+
+        .note.with-clip::after {
+            content: "";
+            position: absolute;
+            top: -8px;
+            right: 12px;
+            width: 16px;
+            height: 30px;
+            border: 3px solid #5a5148;
+            border-bottom: 0;
+            border-radius: 12px 12px 0 0;
+        }
+
+        /* Note title */
+        .note-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Note content */
+        .note-content {
+            position: relative;
+            z-index: 1;
+            flex-grow: 1;
+        }
+
+        /* Sticker variants from reference look */
+        .paper-kraft {
+            --paper: #b79270;
+            --h: 280px;
+            color: #f6eee5;
+            border-radius: 8px;
+        }
+
+        .paper-grid-light {
+            --paper: #ded4c6;
+            --h: 280px;
+            color: #5C4033;
+            background-image:
+                linear-gradient(to right, rgba(142, 121, 96, 0.28) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(142, 121, 96, 0.28) 1px, transparent 1px);
+            background-size: 28px 28px;
+            border-radius: 16px;
+        }
+
+        .paper-spiral {
+            --paper: #a89275;
+            --h: 280px;
+            color: #efe3d5;
+            border-radius: 14px;
+            box-shadow: -5px 5px 15px rgba(0, 0, 0, 0.2), inset 0 0 0 2px rgba(236, 220, 199, 0.35);
+        }
+
+        .paper-blob {
+            --paper: #b89f8a;
+            --h: 280px;
+            color: #5C4033;
+            border-radius: 16px;
+        }
+
+        .paper-lined {
+            --paper: #ddd0bd;
+            --h: 280px;
+            color: #5C4033;
+            background-image: linear-gradient(to bottom, transparent 0 24px, rgba(255, 255, 255, 0.45) 24px 26px);
+            background-size: 100% 28px;
+            border-radius: 14px;
+        }
+
+        .paper-stack {
+            --paper: #a88f73;
+            --h: 280px;
+            color: #f5ecdf;
+            border-radius: 12px;
+            box-shadow: -5px 5px 15px rgba(0, 0, 0, 0.2), -10px 10px 0 #c1aa90;
+        }
+
+        .paper-grid-dark {
+            --paper: #9e8a73;
+            --h: 280px;
+            color: #5C4033;
+            background-image:
+                linear-gradient(to right, rgba(226, 203, 177, 0.42) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(226, 203, 177, 0.42) 1px, transparent 1px);
+            background-size: 24px 24px;
+            border-radius: 14px;
+        }
+
+        .paper-notepad {
+            --paper: #d8c8b2;
+            --h: 320px;
+            color: #5C4033;
+            background-image: linear-gradient(to bottom, transparent 0 25px, rgba(106, 84, 62, 0.32) 25px 26px);
+            background-size: 100% 26px;
+            border-radius: 12px;
+            padding-top: 42px;
+        }
+
+        /* Checkbox styling */
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 8px 0;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            min-width: 20px;
+            border: 2px solid #5C4033;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.2s ease;
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .checkbox-item:hover .checkbox {
+            transform: scale(1.1);
+        }
+
+        .checkbox-item.checked .checkbox {
+            background: rgba(92, 64, 51, 0.2);
+            color: #5C4033;
+            border-color: #5C4033;
+        }
+
+        .checkbox-item.checked .checkbox::after {
+            content: "✓";
+            color: #5C4033;
+            font-weight: bold;
+        }
+
+        .checkbox-item.checked .item-text {
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
+
+        .item-text {
+            transition: all 0.2s ease;
+            flex: 1;
+            font-size: 13px;
+            line-height: 1.3;
+            font-family: 'Caveat', cursive;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* Free text input styling */
+        .free-text-input {
+            width: 100%;
+            padding: 5px;
+            margin: 6px 0;
+            border: 1px solid rgba(92, 64, 51, 0.3);
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.6);
+            font-family: 'Caveat', cursive;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 25px;
+            max-height: 50px;
+            color: #5C4033;
+        }
+
+        .free-text-input:focus {
+            outline: none;
+            border-color: #5C4033;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Drawing canvas styling */
+        #doodle-canvas {
+            border: 1px solid rgba(122, 112, 104, 0.3);
+            border-radius: 4px;
+            cursor: crosshair;
+            display: block;
+            margin: 0 auto !important;
+            background: rgba(255, 255, 255, 0.3);
+            width: 160px !important;
+            height: 160px !important;
+        }
+
+        .canvas-controls {
+            text-align: center;
+            margin-top: 8px;
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+        }
+
+        .canvas-btn {
+            padding: 4px 10px;
+            font-size: 11px;
+            border: 1px solid #5C4033;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.7);
+            color: #5C4033;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .canvas-btn:hover {
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .note-label {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            font-size: 22px;
+            line-height: 1;
+            letter-spacing: 1px;
+            color: #3f3023;
+            opacity: 0.95;
+        }
+
+        /* Individual positioning */
+        .note1 { --r: 0deg; }
+        .note2 { --r: 0deg; }
+        .note3 { --r: 0deg; }
+        .note4 { --r: 0deg; }
+        .note5 { --r: 0deg; }
+        .note6 { --r: 0deg; }
+        .note7 { --r: 0deg; }
+        .note8 { --r: 0deg; --h: 320px; }
+        .note9 { --r: 0deg; height: auto !important; min-height: 280px; display: flex; flex-direction: column; }
+
+        /* Dynamic note styles */
+        .note-title-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px dashed rgba(92, 64, 51, 0.4);
+            font-size: 16px;
+            font-weight: 600;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: inherit;
+            margin-bottom: 12px;
+            outline: none;
+            padding: 2px 0;
+        }
+
+        .note-title-input::placeholder {
+            color: rgba(92, 64, 51, 0.4);
+        }
+
+        .add-checkbox-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 2px solid rgba(92, 64, 51, 0.5);
+            background: rgba(255, 255, 255, 0.5);
+            color: #5C4033;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .add-checkbox-btn:hover {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: #5C4033;
+        }
+
+        /* Paper edge variants */
+        .edge-soft {
+            border-radius: 24px 20px 22px 26px;
+        }
+
+        .edge-torn {
+            clip-path: polygon(
+                0% 5%, 2% 0%, 5% 3%, 8% 0%, 10% 4%, 15% 0%, 18% 3%, 22% 0%, 25% 4%, 
+                28% 0%, 32% 3%, 35% 0%, 38% 4%, 42% 0%, 45% 3%, 48% 0%, 52% 4%, 
+                55% 0%, 58% 3%, 62% 0%, 65% 4%, 68% 0%, 72% 3%, 75% 0%, 78% 4%,
+                82% 0%, 85% 3%, 88% 0%, 92% 4%, 95% 0%, 98% 3%, 100% 5%,
+                100% 95%, 98% 100%, 95% 97%, 92% 100%, 90% 96%, 85% 100%, 82% 97%, 78% 100%, 75% 96%,
+                72% 100%, 68% 97%, 65% 100%, 62% 96%, 58% 100%, 55% 97%, 52% 100%, 48% 96%,
+                45% 100%, 42% 97%, 38% 100%, 35% 96%, 32% 100%, 28% 97%, 25% 100%, 22% 96%,
+                18% 100%, 15% 97%, 10% 100%, 8% 96%, 5% 100%, 2% 97%, 0% 95%
+            );
+        }
+
+        @media (max-width: 768px) {
+            .notes-container {
+                width: 100%;
+                margin-left: 0;
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .note {
+                margin: 0 auto;
+                width: min(100%, 240px);
+                max-width: 240px;
+                box-shadow: -4px 4px 12px rgba(0, 0, 0, 0.18);
+            }
+
+            .note1, .note2, .note3, .note4, .note5, .note6, .note7, .note8 {
+                --r: 0deg;
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="notes-container">
+        <!-- To-Do List Note -->
+        <div class="note paper-kraft edge-torn with-tape note1">
+            <div class="note-title">To-Do List</div>
+            <div class="note-content">
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <div class="item-text">להשקות את הצמחים</div>
+                </div>
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <div class="item-text">לקבוע פילאטיס מכשירים</div>
+                </div>
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <div class="item-text">לסיים את הבריף</div>
+                </div>
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <textarea class="free-text-input" placeholder="Add note..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Doodles Note -->
+        <div class="note paper-grid-light edge-soft with-tape note2">
+            <div class="note-title">Draw Here</div>
+            <div class="note-content" style="display: flex; flex-direction: column; align-items: center; padding: 0;">
+                <canvas id="doodle-canvas" width="155" height="155" style="display:block; margin: 0 auto;"></canvas>
+                <div class="canvas-controls">
+                    <button class="canvas-btn" onclick="clearCanvas()">Clear</button>
+                    <input type="color" id="pen-color" value="#7a7068" style="width: 30px; height: 24px; border: 1px solid #5C4033; cursor: pointer; border-radius: 3px;">
+                </div>
+                <div class="checkbox-item" onclick="toggleCheckbox(event)" style="margin-top: 8px; width: 100%;">
+                    <div class="checkbox"></div>
+                    <textarea class="free-text-input" placeholder="Add note..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ideas Note -->
+        <div class="note paper-spiral with-clip note3">
+            <div class="note-title">Ideas</div>
+            <div class="note-content">
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <div class="item-text"><a href="https://www.youtube.com/watch?v=nwGeXiJK7sM" target="_blank" style="color: inherit; text-decoration: underline dotted;">מתלה מקרמה חדש</a></div>
+                </div>
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <div class="item-text">סידור סלון מחדש</div>
+                </div>
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <div class="item-text">תכנון חופשה עתידית</div>
+                </div>
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <textarea class="free-text-input" placeholder="Add note..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reminders Note -->
+        <div class="note paper-blob with-tape note4">
+            <div class="note-title">Reminders</div>
+            <div class="note-content">
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <div class="item-text">לסדר את הארון</div>
+                </div>
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <div class="item-text">לשתות שני ליטר מים</div>
+                </div>
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <div class="item-text">ללכת 8000 צעדים ביום</div>
+                </div>
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <div class="item-text">כביסת מגבות</div>
+                </div>
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <textarea class="free-text-input" placeholder="Add note..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Favorites Note -->
+        <div class="note paper-lined edge-torn note5">
+            <div class="note-title">Favorites</div>
+            <div class="note-content">
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <div class="item-text"><a href="https://www.google.com/maps/place/%D7%9E%D7%99%D7%A5+%D7%A4%D7%98%D7%9C+-+Mitz+Petel%E2%80%AD/@31.7630784,35.2233243,17z/data=!3m1!4b1!4m6!3m5!1s0x1503282f83c40be1:0xb12dff489026fac8!8m2!3d31.7630784!4d35.2233243!16s%2Fg%2F11g8g1wchw?entry=ttu&g_ep=EgoyMDI2MDUxMC4wIKXMDSoASAFQAw%3D%3D" target="_blank" style="color: inherit; text-decoration: underline dotted;">דוכן המיצים בפארק המסילה</a></div>
+                </div>
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <div class="item-text">צפון איטליה</div>
+                </div>
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <div class="item-text">סושי</div>
+                </div>
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <textarea class="free-text-input" placeholder="Add note..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reflections Note -->
+        <div class="note paper-stack with-clip note6">
+            <div class="note-title">Reflections</div>
+            <div class="note-content">
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <div class="item-text">להקשיב לגוף</div>
+                </div>
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <div class="item-text">רומנטיזציה לדברים הקטנים</div>
+                </div>
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <div class="item-text">תודעת שפע</div>
+                </div>
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <textarea class="free-text-input" placeholder="Add note..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weekly Focus Note -->
+        <div class="note paper-notepad note7">
+            <div class="note-label">notes</div>
+            <div class="note-title">Weekly Focus</div>
+            <div class="note-content">
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <div class="item-text">כוס מים בבוקר</div>
+                </div>
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <div class="item-text">קפה- לא על בטן ריקה</div>
+                </div>
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <div class="item-text">פחות זמן מסך</div>
+                </div>
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <div class="item-text"><a href="https://www.essyroz.com/" target="_blank" style="color: inherit; text-decoration: underline dotted;">Meal prep</a></div>
+                </div>
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <textarea class="free-text-input" placeholder="Add note..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Playlist Note -->
+        <div class="note paper-kraft edge-soft with-clip note8">
+            <div class="note-title">Playlist</div>
+            <div class="note-content">
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <div class="item-text">Justin Bieber - Speed Demon</div>
+                </div>
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <div class="item-text">Chris Brown - Obvious</div>
+                </div>
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <div class="item-text">Dominic Fike - Babydoll</div>
+                </div>
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <div class="item-text">Kendrick Lamar - Not Like Us</div>
+                </div>
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <textarea class="free-text-input" placeholder="Add song..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Note -->
+        <div class="note paper-lined edge-soft with-tape note9">
+            <input class="note-title-input" type="text" placeholder="Title..." maxlength="20">
+            <div class="note-content" id="custom-note-content">
+                <div class="checkbox-item" onclick="toggleCheckbox(event)">
+                    <div class="checkbox"></div>
+                    <textarea class="free-text-input" placeholder="Note..."></textarea>
+                </div>
+            </div>
+            <button class="add-checkbox-btn" id="add-checkbox-btn" onclick="addCustomCheckbox()">+</button>
+        </div>
+    </div>
+
+    <script>
+        let isDrawing = false;
+        let canvas = null;
+        let ctx = null;
+
+        // Initialize canvas drawing
+        function initCanvas() {
+            canvas = document.getElementById('doodle-canvas');
+            ctx = canvas.getContext('2d');
+            
+            // Set white background
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+            
+            // Touch support
+            canvas.addEventListener('touchstart', handleTouch);
+            canvas.addEventListener('touchmove', handleTouch);
+            canvas.addEventListener('touchend', stopDrawing);
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            const penColor = document.getElementById('pen-color').value;
+            ctx.strokeStyle = penColor;
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            ctx.lineTo(x, y);
+            ctx.stroke();
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+            ctx.closePath();
+        }
+
+        function handleTouch(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent(e.type === 'touchstart' ? 'mousedown' : 'mousemove', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            canvas.dispatchEvent(mouseEvent);
+        }
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function toggleCheckbox(event) {
+            // Don't toggle if clicking on textarea
+            if (event.target.tagName === 'TEXTAREA') return;
+            
+            event.stopPropagation();
+            const checkboxItem = event.currentTarget;
+            checkboxItem.classList.toggle('checked');
+        }
+
+        // Prevent text input toggle from affecting checkbox
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('free-text-input')) {
+                e.stopPropagation();
+            }
+        });
+
+        // Add checkbox to custom note
+        function addCustomCheckbox() {
+            const content = document.getElementById('custom-note-content');
+            const btn = document.getElementById('add-checkbox-btn');
+            const count = content.querySelectorAll('.checkbox-item').length;
+            if (count >= 4) return;
+
+            const item = document.createElement('div');
+            item.className = 'checkbox-item';
+            item.setAttribute('onclick', 'toggleCheckbox(event)');
+            item.innerHTML = '<div class="checkbox"></div><textarea class="free-text-input" placeholder="Note..."></textarea>';
+            content.appendChild(item);
+
+            if (count + 1 >= 4) {
+                btn.style.display = 'none';
+            }
+        }
+
+        // Initialize canvas when page loads
+        window.addEventListener('load', initCanvas);
+    </script>
+
+</body>
+</html>
